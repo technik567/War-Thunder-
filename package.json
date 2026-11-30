@@ -1,0 +1,17 @@
+{
+  "name": "war-thunder-pocket",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Мини-танковые бои в духе War Thunder Mobile — PWA без сборки и зависимостей",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "icons": "python3 tools/gen_icons.py",
+    "test": "node --test tests/*.test.js && node tools/dom-smoke.mjs",
+    "sim": "node tools/sim.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "license": "MIT"
+}

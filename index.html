@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>War Thunder Pocket — танковые бои для телефона</title>
+  <meta name="description" content="Мини-клон War Thunder Mobile: танковые бои в браузере телефона. Без установки, работает офлайн." />
+  <meta name="theme-color" content="#12160f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="WT Pocket" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="assets/icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/icons/icon-192.png" />
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== МЕНЮ ===================== -->
+  <section id="screen-menu" class="screen is-active">
+    <div class="bg-scene" aria-hidden="true">
+      <div class="bg-sun"></div>
+      <div class="bg-hills"></div>
+      <div class="bg-tank"></div>
+      <div class="bg-dust"></div>
+    </div>
+    <div class="menu-wrap">
+      <header class="logo">
+        <div class="logo-kicker">POCKET TANK BATTLES</div>
+        <h1>WAR<span>THUNDER</span></h1>
+        <div class="logo-sub">мини-клон для телефона · офлайн · без установки из магазина</div>
+      </header>
+
+      <div class="record" id="menu-record"></div>
+
+      <nav class="menu-actions">
+        <button class="btn btn-primary btn-wide" data-go="maps">
+          <span class="btn-ico">⚔️</span> В бой
+        </button>
+        <div class="menu-row">
+          <button class="btn" data-go="garage"><span class="btn-ico">🔧</span> Ангар</button>
+          <button class="btn" data-open="help"><span class="btn-ico">❓</span> Как играть</button>
+          <button class="btn btn-icon" id="btn-sound" title="Звук"><span id="sound-ico">🔊</span></button>
+        </div>
+        <button class="btn btn-ghost btn-install" id="btn-install" hidden>📲 Установить на экран «Домой»</button>
+      </nav>
+
+      <footer class="menu-footer">
+        <span>Вдохновлено War Thunder Mobile · фанатский прототип</span>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===================== АНГАР ===================== -->
+  <section id="screen-garage" class="screen">
+    <header class="topbar">
+      <button class="btn btn-back" data-back="menu">←</button>
+      <h2>Ангар</h2>
+      <div class="topbar-right" id="garage-credits"></div>
+    </header>
+    <div class="garage-body">
+      <div class="garage-cards" id="garage-cards"></div>
+      <div class="garage-foot">
+        <button class="btn btn-primary btn-wide" data-go="maps">К выбору карты →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== ВЫБОР КАРТЫ ===================== -->
+  <section id="screen-maps" class="screen">
+    <header class="topbar">
+      <button class="btn btn-back" data-back="menu">←</button>
+      <h2>Карта боя</h2>
+      <div class="topbar-right" id="maps-tank"></div>
+    </header>
+    <div class="maps-body">
+      <div class="map-cards" id="map-cards"></div>
+      <div class="maps-foot">
+        <div class="maps-hint" id="maps-hint">Выберите карту</div>
+        <button class="btn btn-primary btn-wide" id="btn-start-battle">⚔️ В бой</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== БОЙ ===================== -->
+  <section id="screen-battle" class="screen">
+    <canvas id="game"></canvas>
+
+    <div id="hud" class="hud">
+      <div class="hud-top">
+        <div class="hud-wave">
+          <span id="hud-wave">Волна 1/5</span>
+          <b id="hud-wave-title">Разведка</b>
+        </div>
+        <div class="hud-enemies"><span class="dot-red"></span> Врагов: <b id="hud-enemies">0</b></div>
+        <div class="hud-stats">
+          <div title="Уничтожено">💀 <b id="hud-kills">0</b></div>
+          <div title="Серебро">🪙 <b id="hud-credits">0</b></div>
+        </div>
+        <button class="hud-icon" id="btn-pause" aria-label="Пауза">❚❚</button>
+      </div>
+
+      <div class="minimap-wrap"><canvas id="minimap" width="240" height="164"></canvas></div>
+
+      <div class="kill-feed" id="kill-feed"></div>
+      <div class="banner" id="banner"></div>
+      <div class="toast" id="toast"></div>
+      <div class="damage-vignette" id="damage-vignette"></div>
+
+      <div class="stick-wrap stick-move-wrap">
+        <div class="stick" id="stick-move">
+          <div class="stick-ring"></div>
+          <div class="stick-knob"></div>
+          <div class="stick-label">ХОД</div>
+        </div>
+      </div>
+
+      <div class="stick-wrap stick-aim-wrap">
+        <div class="stick" id="stick-aim">
+          <div class="stick-ring"></div>
+          <div class="stick-knob"></div>
+          <div class="stick-label">БАШНЯ</div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button class="hud-btn hud-btn-sub" data-action="zoom" aria-label="Прицел">🔭</button>
+        <button class="hud-btn hud-btn-fire" data-action="fire" aria-label="Огонь">
+          <span class="fire-ico">💥</span>
+          <span class="fire-text">ОГОНЬ</span>
+          <svg class="reload-ring" viewBox="0 0 100 100" aria-hidden="true">
+            <circle cx="50" cy="50" r="45" class="ring-bg"></circle>
+            <circle cx="50" cy="50" r="45" class="ring-fg" id="reload-ring"></circle>
+          </svg>
+        </button>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="speedo"><b id="hud-speed">0</b><span>км/ч</span></div>
+        <div class="hp-block">
+          <div class="hp-label"><span>ПРОЧНОСТЬ</span><b id="hud-hp-text">950 / 950</b></div>
+          <div class="hp-bar"><i id="hud-hp-fill"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Выбор модуля между волнами -->
+    <div class="overlay" id="overlay-upgrade">
+      <div class="overlay-card">
+        <h3>Волна пройдена!</h3>
+        <p class="overlay-sub">Выберите модуль. Через <b id="upgrade-timer">12</b> с выберется первый автоматически.</p>
+        <div class="upgrade-list" id="upgrade-list"></div>
+      </div>
+    </div>
+
+    <!-- Пауза -->
+    <div class="overlay" id="overlay-pause">
+      <div class="overlay-card overlay-narrow">
+        <h3>Пауза</h3>
+        <div class="pause-actions">
+          <button class="btn btn-primary btn-wide" id="btn-resume">Продолжить</button>
+          <button class="btn btn-wide" id="btn-restart">Начать заново</button>
+          <button class="btn btn-wide" id="btn-to-garage">В Ангар</button>
+          <button class="btn btn-wide btn-ghost" id="btn-to-menu">В меню</button>
+        </div>
+        <p class="overlay-hint">Клавиатура: WASD — ехать, мышь — башня* (на ПК), Space — огонь, Esc — пауза.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== РЕЗУЛЬТАТЫ ===================== -->
+  <section id="screen-results" class="screen">
+    <div class="results-wrap">
+      <div class="results-emblem" id="results-emblem">🏆</div>
+      <h2 id="results-title">Победа!</h2>
+      <p class="results-sub" id="results-sub">Все волны отбиты</p>
+      <div class="results-grid" id="results-grid"></div>
+      <div class="results-record" id="results-record"></div>
+      <div class="results-actions">
+        <button class="btn btn-primary btn-wide" id="btn-again">Ещё бой</button>
+        <div class="menu-row">
+          <button class="btn" data-go="garage">Ангар</button>
+          <button class="btn" data-go="maps">Карта</button>
+          <button class="btn btn-ghost" data-go="menu">В меню</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== МОДАЛКА «КАК ИГРАТЬ» ===================== -->
+  <div class="modal" id="modal-help">
+    <div class="modal-card">
+      <h3>Как играть</h3>
+      <ul class="help-list">
+        <li><b>Левый джойстик</b> — газ и поворот корпуса. Вверх — вперёд, вниз — назад.</li>
+        <li><b>Правый джойстик</b> — вращение башни влево/вправо.</li>
+        <li><b>💥 ОГОНЬ</b> — выстрел. Кольцо вокруг кнопки показывает перезарядку.</li>
+        <li><b>🔭</b> — приближение прицела, чтобы стрелять точнее на дистанции.</li>
+        <li>Прицел <b>зелёный</b> — цель под перекрестием, <b>красный</b> — враг прямо по курсу.</li>
+        <li>Между волнами выбирайте <b>модули</b> — они усиливают танк до конца боя.</li>
+        <li>Совет: телефон удобнее держать <b>горизонтально</b>, обе руки на джойстиках.</li>
+      </ul>
+      <h3 class="help-h3">Танки</h3>
+      <ul class="help-list" id="help-tanks"></ul>
+      <button class="btn btn-primary btn-wide" data-close="help">Понятно</button>
+    </div>
+  </div>
+
+</div>
+
+<script type="module" src="src/app/main.js"></script>
+</body>
+</html>

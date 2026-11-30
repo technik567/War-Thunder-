@@ -1,0 +1,18 @@
+{
+  "name": "War Thunder Pocket — танковые бои",
+  "short_name": "WT Pocket",
+  "description": "Мини-клон War Thunder Mobile: танковые бои в браузере телефона, без установки из магазина.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0e120c",
+  "theme_color": "#12160f",
+  "categories": ["games", "action"],
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
